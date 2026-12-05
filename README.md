@@ -8,13 +8,38 @@ An agent skill for turning an existing article into a 30–60 second article tra
 
 The agent reads the instructions in [SKILL.md](SKILL.md), adapts the script and scene to the article, and runs a local browser-based renderer. No generative video model is required.
 
-## What it looks like
+## Watch real examples
 
-The first production experiment was based on [Software Was Always a Compromise. AI Just Broke It.](https://wonderwhy-er.medium.com/software-was-always-a-compromise-ai-just-broke-it-13b22df1cabf). Its scene used animated comparisons, the article's illustrations, word-by-word highlights and a spoken sign-off.
+<table>
+<tr>
+<td align="center" width="50%">
 
-A second end-to-end video was made from [TypeSafe/Jev Won’t Train on Your Data. It Can Still Learn From It.](https://medium.com/humanai/typesafe-jev-wont-train-on-your-data-it-can-still-learn-from-it-563f0ad591b6). That video was 84.6 seconds long, with three custom diagrams.
+**Software Was Always a Compromise. AI Just Broke It.**
 
-The first video's public link will be added when it is published. A self-contained, synthetic example is included in [examples/demo](examples/demo).
+[![Watch the Software Compromise Short on YouTube](https://i.ytimg.com/vi/qKkUfG5iX1A/hqdefault.jpg)](https://www.youtube.com/shorts/qKkUfG5iX1A)
+
+[Watch video](https://www.youtube.com/shorts/qKkUfG5iX1A) · [Read original article](https://wonderwhy-er.medium.com/software-was-always-a-compromise-ai-just-broke-it-13b22df1cabf)
+
+Animated comparisons, original article illustrations, word-by-word highlights and a spoken sign-off.
+
+</td>
+<td align="center" width="50%">
+
+**TypeSafe/Jev Won’t Train on Your Data. It Can Still Learn From It.**
+
+[![Watch the TypeSafe/Jev Short on YouTube](https://i.ytimg.com/vi/lBXA9Vi3S9c/hqdefault.jpg)](https://www.youtube.com/shorts/lBXA9Vi3S9c)
+
+[Watch video](https://www.youtube.com/shorts/lBXA9Vi3S9c) · [Read original article](https://medium.com/humanai/typesafe-jev-wont-train-on-your-data-it-can-still-learn-from-it-563f0ad591b6)
+
+An 85-second explainer with three diagrams built specifically for the article.
+
+</td>
+</tr>
+</table>
+
+The second video was also submitted through the bundled publishing workflow to [Instagram](https://www.instagram.com/eduardruzga/reel/DglNzT5StSk/), [TikTok](https://www.tiktok.com/@wonderwhyer/video/7715930649575673110), [YouTube](https://www.youtube.com/shorts/lBXA9Vi3S9c), [LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7535106163655196672/) and [X](https://x.com/wonderwhy_er/status/2129335451773272147). Creator comments linking to the original article were verified on all five. Pins were verified on Instagram, YouTube and LinkedIn; the tested TikTok and X web interfaces did not offer comment pinning. TikTok public visibility after its review hold was not independently confirmed.
+
+Want to inspect the rendering pipeline without generating paid narration? A self-contained synthetic example is included in [examples/demo](examples/demo).
 
 ## How it works
 
@@ -41,6 +66,10 @@ If your agent uses another skills directory, place the repository there instead,
 Example prompt:
 
 > Read the BlogBuster skill and make a short video from this article: [URL]. Show me three narration options before generating the voice.
+
+To publish the result, ask:
+
+> Use the bundled Cross Post Video skill. Prepare captions for YouTube Shorts, TikTok, Instagram, LinkedIn and X. Show me the plan for approval, then use my existing signed-in browser to publish the video and add an article-link comment. Pin the comment where supported and return the actual post links.
 
 You need an agent that can operate a terminal on the rendering machine and access an authorized browser that can read the complete article. This can be a built-in browser, a browser MCP, a local Chrome automation tool, or a connected computer through [Desktop Commander](https://dc.app/). You may also provide the full article and images yourself.
 
