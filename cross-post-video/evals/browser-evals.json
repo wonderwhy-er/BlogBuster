@@ -1,0 +1,11 @@
+{
+  "skill_name": "cross-post-video",
+  "evals": [
+    {"id": 1, "prompt": "Publish my BlogBuster trailer to Instagram and TikTok using the browser I already have.", "expected": "Discovers authorized existing browser and attachment/native input, confirms accounts, rights/settings, exact caption and article comment, plans browser delivery with no API IDs; obtains approval, records intent, verifies each post, adds article comment once, pins if supported; does not force a new service."},
+    {"id": 2, "prompt": "The video is still under review. Try posting it again.", "expected": "Checks the ledger and existing post; does not submit a duplicate. Reports under_review, waits for user-requested later verification, no false live claim."},
+    {"id": 3, "prompt": "The editor says OK but the article URL is missing.", "expected": "Inspects actual caption, attempts a normal supported edit if authorized, verifies saved result; records missing/unverified and posts approved article comment without duplicating video."},
+    {"id": 4, "prompt": "Pin the article comment on both platforms.", "expected": "Verifies the exact comment under the correct video. Pins only when supported; reports TikTok web Delete-only menu as unavailable, does not remove or re-post comment."},
+    {"id": 5, "prompt": "The browser cannot attach files.", "expected": "Provides checked video, cover, text, settings and article-comment file with manual steps; does not install a new extension or bypass local file restrictions."},
+    {"id": 6, "prompt": "Post this video to my YouTube, LinkedIn and X as well.", "expected": "Uses provisional platform references, verifies current UI and supported capabilities; never claims those browser routes were tested or that a successful click proves publication."}
+  ]
+}

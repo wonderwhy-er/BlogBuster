@@ -20,12 +20,12 @@ The first video's public link will be added when it is published. A self-contain
 
 1. **Preflight:** verify access to the actual article, ElevenLabs credentials and credits, and rendering dependencies before doing complex work.
 2. **Choose the narration:** in review mode, the agent proposes three full scripts with different angles. Pick one, edit it, or combine passages. Automatic mode is also available.
-3. **Choose your ending:** personal introduction, link CTA, or no spoken sign-off. The outro is separate from the article text.
+3. **Choose your ending:** article trailers default to the spoken CTA "Check out the full article. The link is in the comment." with a matching end card. A personal sign-off, alternate destination or no CTA remains possible. The outro is separate from the article text.
 4. **Build the scene:** reconstruct the article, align the selected narration to its words, define camera beats and custom diagrams. Placeholder timings allow free visual previews.
 5. **Generate voice:** ElevenLabs supplies audio and character timings; only the chosen script is synthesized.
 6. **Render and verify:** Chromium renders frames, FFmpeg encodes video and masters audio, and the agent inspects QA stills.
 
-The output includes an editable scene, a 1080 × 1920 MP4 (H.264 + AAC, 30 fps), cover image and contact sheet.
+The output includes an editable scene, a 1080 × 1920 MP4 (H.264 + AAC, 30 fps), cover image and contact sheet. For comment-based CTAs, the agent also prepares `reel/out/article-comment.txt` with the original title and full reader-facing URL. Publishing is optional: when authorized, the agent can use an existing compatible browser or publishing integration, verify the resulting post, add the article comment and pin it where supported. The rendering workflow does not require social accounts or a publishing service. The bundled [Cross Post Video skill](cross-post-video/SKILL.md) can also be used independently to prepare and publish existing videos. It reuses compatible browser integrations, retains optional API/manual routes, and tracks publication, comments and pinning. Instagram and TikTok were live-tested; YouTube, LinkedIn and X browser workflows still need live validation. See [third-party attribution](cross-post-video/NOTICE.md).
 
 ## Install the skill
 
