@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+*.mp4
+*.mp3
+*.wav
+*.f32
+reel/out/
+reel/qa/
+reel/stills/
+
+# Local-only recovery material and private assets
+/.local/

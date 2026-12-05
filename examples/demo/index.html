@@ -1,0 +1,26 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>article fly-over</title>
+<link rel="stylesheet" href="../engine/base.css">
+<link rel="stylesheet" href="../engine/flyover.css">
+<link rel="stylesheet" href="scene.css">
+</head>
+<body>
+<div id="stage">
+  <svg width="0" height="0" style="position:absolute"><filter id="vblur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur id="vblurSd" stdDeviation="0 0"/></filter></svg>
+  <div id="cam"><div id="page"></div></div>
+  <div id="progress"><i id="progressBar"></i></div>
+
+  <!-- pop-outs: one .abs.ovl.pop element per visual explanation, owned by a track in scene.js -->
+  <div id="popExample" class="abs ovl pop"><div class="pl">A VISUAL EXPLANATION</div><svg id="popExampleSvg" viewBox="0 0 872 300" width="872" height="300"></svg><div class="ill">Illustration</div></div>
+
+  <div id="endCard" class="abs ovl"><div class="t"></div><div class="who"><img><div><b></b><span></span></div></div></div>
+  <svg class="lines" id="lines"></svg>
+  <div id="fade"></div>
+</div>
+<script src="words.js"></script>
+<script src="page.js"></script>
+<script src="../engine/runtime.js"></script>
+<script src="../engine/kit.js"></script>
+<script src="../engine/flyover.js"></script>
+<script src="scene.js"></script>
+</body></html>

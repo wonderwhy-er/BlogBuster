@@ -1,0 +1,84 @@
+---
+name: blogbuster
+description: BlogBuster (formerly Article Flyover) turns a blog post or Medium article into a vertical (1080x1920) voice-over video where a camera flies over the actual article page, highlights each narrated word as it is spoken, zooms in on key lines, and pops out code-drawn visual explanations and the article's own images. Narration is built from the article's own sentences and voiced with ElevenLabs. Use this whenever the user gives an article/blog/Medium link or text and asks for a short video, reel, short, TikTok, voice-over, "read-along", "fly over the article", "animate my post", or "make a video from my blog", even if they don't name this skill. Not for editing filmed footage, and not for explainer reels that don't show the article itself (use wordreel for those).
+---
+
+# BlogBuster
+
+One article in, one finished vertical video out: `reel/out/<slug>.mp4` (H.264 + AAC, 30 fps), `cover.jpg`,
+`contact_sheet.jpg`, a per-sentence QA sheet, and an editable scene.
+
+The idea: the article page is the set. A virtual camera (position + zoom, spring-smoothed, precomputed so every
+frame is a pure function of time) follows the word being narrated. Spoken words get a marker sweep on the page,
+so the page itself is the caption. Ideas the page can't show rise as pop-out cards below the reading line.
+At the end the camera pulls out to the whole article with every narrated line lit.
+
+Everything renders locally: headless Chromium screenshots each frame, ffmpeg encodes. No AI video, no stock.
+
+## Initialization — mandatory gate before production
+
+Do this at the start of **every** new video. Do not write the narration, build custom scenes, download all assets, or start a render while any required gate is unresolved. A lightweight scaffold or access probe is fine. Report one compact checklist (PASS / BLOCKED / user input needed), including exact remediation, and resolve all blockers before continuing. Do not discover missing credentials only after building the scene.
+
+1. **Article access:** find an available authorized browser (built-in, browser MCP, Chrome control, etc.) and open the actual URL. Verify full body, ending, and figures, not just a preview. If inaccessible, ask the user to connect/open a browser with access, sign in, share an author-provided friend link, or supply complete article and assets. See `references/article-extraction.md`.
+2. **Voice access and credits:** ask for a chosen voice (default Adam) and a private ElevenLabs key in a project `.env` or environment variable. If needed, create only the empty private file first and open it for the user; never ask them to paste the key into chat. With explicit permission, reuse an existing credential file without printing it. Run the preflight helper below; verify sufficient credits for at least one take (default estimate 1,800). A key may be restricted to TTS, so missing permissions on read-only endpoints are not proof of an invalid key. Ask the user to confirm the credit balance if it cannot be read. Verify the actual selected voice/model with a short **user-approved** billable probe, or document recent successful synthesis using the same key, voice and model. Never spend credits on repeated tests without approval.
+3. **Runtime:** check Node.js 20+, npm/npx, Python 3.9+, NumPy, Bash, curl, FFmpeg and ffprobe, required encoders/filters, font and working disk. Install Playwright and its headless Chromium and smoke-test a 1080x1920 screenshot. Check all missing dependencies before custom production; see `references/prerequisites.md`.
+4. **Ending style:** ask the user at initialization, alongside the voice choice: "How should the video end? Do you want a short sign-off introducing yourself and a spoken call to action, or a simple link CTA?" Ask for the exact wording, name/title and destination if unknown; offer "Check out the full article. The link is in the comment." as a default, not a mandatory persona. If the user already supplied a preference, reuse it. Offer an explicit no-CTA option. Never assume the user's identity, title or that they will publish a comment.
+5. **Narration review mode:** ask alongside the voice and ending preferences: "Would you like to choose from three narration drafts before I generate the voice, or should I choose the strongest script and produce the video directly?" Offer **Review (recommended)** and **Automatic**. Reuse an explicit choice already made for this video. If unspecified, use Review; a generic "go" is not a request to skip script review.
+6. **Confirm** the readiness checklist, agreed closing line and narration mode. Only proceed when browser/source, runtime, voice access/allowance, ending and review mode are resolved. Record the access method, checks, closing choice and mode in README, never credentials.
+
+Run `python3 <skill>/scripts/preflight.py --env-file /path/to/.env [--voice-id ID]` for early checks, then `python3 tools/preflight.py --project <project> [--voice-id ID]` after lightweight setup. For restricted keys add `--confirmed-credits N` based on the user's stated allowance; add `--probe-tts` only with approval or `--confirmed-tts` for documented recent successful synthesis. The helper does not test the actual article browser or collect ending preferences; these remain mandatory manual gates. See the prerequisites reference for details.
+
+## Workflow
+
+Work on the user's machine (Desktop Commander shell); the sandbox usually has no network or ElevenLabs key.
+
+1. **Scaffold a new project folder** (never overwrite an existing version):
+   `bash <skill>/scripts/new_project.sh <experiments>/<slug>/flyover`
+   This copies the engine, tools and template, installs playwright-core, creates `.env` + `.gitignore`, and runs runtime smoke checks. Complete the initialization gate before complex work.
+   To study a finished scene: `--example demo`.
+2. **Get the article** into `reel/page.js` (verbatim, one entry per block) and its images into `reel/assets/`.
+   **Require access to the complete article before proceeding.** Use any available, authorized browser that can read it: built-in browser, browser MCP/connector, Claude in Chrome, local Chrome control (e.g. `chrome-control` / `chrome-cli-2`), or another browser the user can connect. Prefer a browser with an existing authorized session if the public view is incomplete. If none can access the full article, ask the user to connect/open an appropriate browser, sign in themselves, provide a friend link, or supply the complete article and images. Never treat a paywall preview as the full article. Exact steps: `references/article-extraction.md`.
+3. **Write `reel/script.txt`** — 60–90 s, mostly the article's own sentences in page order (so they light up),
+   shaped as hook → reward beats. For a trailer, 30–60 s is also a valid target if it gives a satisfying taste without giving away the article. Rules and why: `references/article-extraction.md` → "Writing script.txt".
+   Append the agreed spoken sign-off as the final paragraph (unless the user opted out). Put the exact final paragraph in `window.META.outro` and the short visible CTA in `META.cta`; never insert the sign-off into the verbatim article. Budget its duration inside the 60–90 s target.
+   - **Review mode:** propose three complete, genuinely different narration drafts, each with a short explanation of its angle, estimated speaking time and estimated voice cost. Always include **A — Article trailer**: give a concrete, valuable taste of the article while deliberately leaving a central question, explanation or payoff for the reader to discover in the full piece. B can be a self-contained explainer; C can emphasize personal insight or implications. Adapt B and C to the article. The trailer is not a condensed summary or misleading clickbait. Recommend A when the goal is to drive readers to the article. Recommend one, but let the user choose A/B/C, edit any draft or mix passages from different versions. Present all words that will actually be spoken, including the sign-off, not just outlines. Stop at this checkpoint; do not generate narration or build a custom scene before the final script is agreed. An unambiguous selection of an unchanged draft is approval. For a mix or substantive edit, show the exact merged script and obtain approval before synthesis; the user may explicitly approve an exact edit without another round.
+   - **Automatic mode:** when explicitly selected, choose the strongest draft yourself, save the complete script, and continue without an additional review turn. If the goal is promotion or article discovery, favor the trailer; if the user requests a self-contained explanation, favor an explainer. Report the chosen angle and script in the deliverables.
+   - Keep all variants faithful to the source and compatible with the page aligner. The body must follow article order; only the separate outro may be newly written. Recheck duration, source alignment and credits after edits. Save only the final agreed narration as `reel/script.txt`, and record the selected variant/mode in README. See `references/article-extraction.md` → "Optional narration review".
+4. **Placeholder timings** so you can build without the voice: `python3 tools/placeholder_words.py`.
+5. **Scene**: edit `reel/scene.js` (template has the four sections). Write the beat sheet as a comment first:
+   narrated sentence → camera shot → pop-out. Then:
+   - `B`: beats by phrase, `P('phrase', n)` (n = which occurrence; repeated phrases are the classic bug).
+   - `SH`: shots `[from, zoom, readingLineY]`, plus `{img}` to frame a page image and `'map'` at the end. The engine
+     caps zoom so the block being read always fits on screen; zoom ≥ 1.2 also dims the rest of the page (punchlines).
+   If an outro is configured, the engine automatically pulls out at `FLY.OUTRO_START`, reveals the end card during the spoken CTA and excludes the CTA from page alignment. End other pop-outs before that beat. `FLY.ARTICLE_END` is the end of article narration; `FLY.END` is the end of all speech.
+   - `TR`: one track per pop-out element (`pop(in, out)` = rise below the line, fade + blur out), `endCard`.
+   - `frame(t)`: draw pop-out contents (SVG strings, counters, ticks). Pure function of t, no state.
+   Pop-out DOM goes in `reel/index.html`, its styles in `reel/scene.css`. Study `examples/demo/scene.js` for a simple pop-out pattern; extend it with bars, image regions or diagrams. Draw explanations in code; only real images from the article. For a trailer, ensure the diagrams, highlighted passages and final overview do not accidentally reveal the withheld payoff; visual intrigue should support, not replace, the genuine value delivered in the narration.
+6. **QA, then fix**: `node tools/render.mjs --qa` → `reel/qa_sheet.jpg` (one still per sentence, 0.4 s in) and
+   `--stills 12.5,40` for specific moments. Check: the highlighted words are the narrated ones (console warns
+   about unaligned sentences / missing words), the reading line is not cropped, pop-outs don't cover the line,
+   images are framed, nothing stays after its beat. Check the spoken sign-off begins on the end-card transition, has no false page highlights, is readable, and the final link CTA is visible. `references/lessons.md` lists the failure modes already seen.
+7. **Voice**: use the already verified key and chosen voice from initialization. In Review mode confirm the exact current script is approved; in Automatic mode confirm that skipping review was explicitly selected. Recheck the script's actual length against available credits. Generate only the chosen script, never all three variants; do not regenerate after a substantive change without renewed approval in Review mode. Never print the key.
+   `bash tools/voice.sh [voice_id]` → `reel/voice.wav` + real `reel/words.js`. ~1,500 characters per 90 s take.
+   Re-run step 6 on the real timings.
+8. **Render and finish**: `node tools/render.mjs --workers 5` then `bash tools/finish.sh [coverSecond]`
+   (voice, −14 LUFS, mux, cover, contact sheet, ffprobe + loudness report). Optional bed: `PAD=1` adds a soft
+   synthetic chord ~20 dB under the voice that starts fading 0.8 s before the last word ends and is gone 1.6 s later (`PAD_LEAD=`, `PAD_FADE=`), or
+   `MUSIC=/path/track.mp3` mixes a track the user owns or licenses 12 LU under the voice (`MUSIC_DB=`). If the user
+   supplies a finished mix instead, check its sync with `python3 tools/av_lag.py <mix> reel/voice.wav` (MP3 adds
+   ~40–70 ms) and trim that.
+9. **Verify before claiming done**: read the ffprobe output (1080x1920, 30/1, yuv420p, AAC 48 kHz, duration =
+   last word + 5 s), open `contact_sheet.jpg` and a few full-size decoded frames.
+10. **Deliver**: the mp4 path, what the video does in a few lines, and the remaining weak spots. Write a short
+    README in the project with the commands to re-render after editing the script.
+
+## Files
+- `engine/flyover.js` — page typesetting, narration↔page alignment, camera, highlights, `FLY.run()`. Read it if
+  you need to change behaviour shared by every video (e.g. highlight colour, spring stiffness).
+- `engine/flyover.css` — page typography (Charter/Georgia body, system sans-serif headings) and pop-out card look.
+- `engine/runtime.js`, `kit.js`, `base.css` — the wordreel runtime (tracks, enter/exit, selection boxes).
+- `engine/tts.py` — ElevenLabs with character timestamps (reads `<project>/.env`).
+- `scripts/` — `new_project.sh`, `render.mjs` (parallel, `--qa`, `--stills`), `placeholder_words.py`,
+  `tighten_soft.py` (read-along pacing), `voice.sh`, `finish.sh`, `preflight.py` (runtime and ElevenLabs readiness).
+- `template/` — starting `index.html`, `page.js`, `script.txt`, `scene.js`, `scene.css`.
+- `examples/demo/` — a self-contained synthetic example (no external article needed).

@@ -1,0 +1,3 @@
+A sample article title.
+
+Every narrated sentence should exist on this page, word for word, so it can light up as it is spoken.
