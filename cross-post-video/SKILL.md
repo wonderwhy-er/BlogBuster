@@ -55,6 +55,8 @@ Return one line per account with direct post URL, actual visibility/status, capt
 - references/browser-control.md — portable adapter requirements and tested Chrome CLI example.
 - references/browser-job.md — added job fields, submission/verification ledger.
 - references/platforms/instagram.md, tiktok.md — real account browser tests, Dec 5 2026.
-- references/platforms/youtube.md, linkedin.md, x.md — provisional workflows, not yet live-tested here.
+- references/platforms/youtube.md — live-tested upload/draft recovery, public publishing, comments and pinning; visible-tab recovery.
+- references/platforms/x.md — live-tested publishing and article-link reply; foreground upload recovery; no reply pin option observed.
+- references/platforms/linkedin.md — live-tested upload recovery, video publishing, article comment and persistent pin; dynamic picker fallback.
 - references/platforms.md, writing.md, job-file.md — inherited validation rules and preparation.
 - references/upstream-workflow.md, woopsocial.md — optional original API route.
