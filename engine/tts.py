@@ -1,8 +1,11 @@
 """ElevenLabs TTS with character timestamps -> voice_raw.mp3 + words_raw.json.
 usage: python3 engine/tts.py reel [voice_id]
-Reads script.txt. Key: ELEVENLABS_API_KEY in the project .env (git-ignored).
-Default voice: Adam."""
-import base64, json, os, sys, urllib.error, urllib.request
+Reads script.txt. Key: ELEVENLABS_API_KEY in the project .env (git-ignored). Default voice: Adam.
+Env: TTS_MODEL (default eleven_v4; eleven_v4 / eleven_v3 understand inline delivery tags such as
+[excited] [curious] [thoughtful] placed before a line), TTS_SPEED (default 1.0; 0.7-1.2), TTS_STABILITY, TTS_STYLE.
+Tags are directions, not words: they are removed from words_raw.json, so page alignment is unaffected.
+Older models would read tags aloud, so with them the tags are stripped from the text before synthesis."""
+import base64, json, os, re, sys, urllib.error, urllib.request
 from pathlib import Path
 
 D = Path(sys.argv[1])
@@ -15,9 +18,14 @@ if env.exists():
 key = os.environ.get('ELEVENLABS_API_KEY')
 if not key: sys.exit('ELEVENLABS_API_KEY missing (the project .env)')
 
+MODEL = os.environ.get('TTS_MODEL', 'eleven_v4'); TAGS = MODEL.startswith(('eleven_v3', 'eleven_v4'))
+TAG = re.compile(r'\[[^\]]*\]\s*')
 text = (D / 'script.txt').read_text().strip()
-body = json.dumps({'text': text, 'model_id': 'eleven_multilingual_v2',
-                   'voice_settings': {'stability': 0.4, 'similarity_boost': 0.8, 'style': 0.3, 'use_speaker_boost': True, 'speed': 1.15}}).encode()
+if not TAGS: text = TAG.sub('', text)               # v2 would speak the tags
+vs = {'stability': float(os.environ.get('TTS_STABILITY', 0.5 if TAGS else 0.4)), 'similarity_boost': 0.8,
+      'use_speaker_boost': True, 'speed': float(os.environ.get('TTS_SPEED', 1.0))}
+if not TAGS: vs['style'] = float(os.environ.get('TTS_STYLE', 0.3))
+body = json.dumps({'text': text, 'model_id': MODEL, 'voice_settings': vs}).encode()
 req = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{VOICE}/with-timestamps?output_format=mp3_44100_128',
                              data=body, headers={'xi-api-key': key, 'Content-Type': 'application/json'})
 try:
@@ -33,5 +41,10 @@ for c, a, b in zip(al['characters'], al['character_start_times_seconds'], al['ch
     if not cur: s = a
     cur += c; pe = b
 if cur: words.append({'w': cur, 's': s, 'e': pe})
+out, depth = [], 0                                    # drop [tag] tokens if the alignment includes them
+for w in words:
+    if w['w'].startswith('[') or depth: depth = 0 if w['w'].endswith(']') else 1; continue
+    out.append(w)
+words = out
 (D / 'words_raw.json').write_text(json.dumps(words))
-print(f'{len(words)} words, {words[-1]["e"]:.1f}s raw, {len(text)} characters billed')
+print(f'{MODEL}: {len(words)} words, {words[-1]["e"]:.1f}s raw, {len(text)} characters billed')

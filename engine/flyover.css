@@ -42,3 +42,7 @@ svg.lines { z-index: 40; }
 #endCard .who b { display: block; font: 700 34px Arial, sans-serif; }
 #endCard .who span { display: block; font: 500 26px Arial, sans-serif; color: #f0b44a; margin-top: 6px; }
 #fade { position: absolute; inset: 0; background: #000; opacity: 0; z-index: 60; }
+
+/* pop-out focus: the page dims and blurs below the reading band while a card is up (engine sets the opacity) */
+#dim { position: absolute; inset: 0; z-index: 20; opacity: 0; background: rgba(18,14,10,.55); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 33%, #000 50%); mask-image: linear-gradient(to bottom, transparent 0, transparent 33%, #000 50%); }

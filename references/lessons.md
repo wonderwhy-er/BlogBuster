@@ -30,11 +30,32 @@ Problems seen in QA stills and what fixed them — check these before rendering.
 ## Audio
 - `tighten_soft.py` keeps short breaths (sentence 0.30 s, comma 0.15 s) and does not speed up: read-along needs
   ~170 wpm, not the 240+ wpm of the wordreel explainer style.
-- The wordreel synthetic pad (sine chord at 117–466 Hz, ~20 dB under the voice) adds intensity nobody notices while
-  the voice plays, but it used to fade only in the last second, so it hummed alone under the ~4 s end card and that
-  is what got noticed. `PAD=1` now starts fading 0.8 s before the last word ends, over 1.6 s, so it slips away with the voice
-  instead of being left behind. Music now comes only from a real track: `MUSIC=track.mp3` mixes it 12 LU under the voice (the author's
-  own mix of this video put the music ~10–12 dB under the narration) and lets it fade out under the end card.
+- A bare TTS voice sounds empty: it was recorded in no room. `podcast_mix.py` fixes that with broadcast EQ, a
+  de-esser, 3:1 compression and a small-room reverb ~19 dB under the dry voice. The author called the result great.
+- Background: the first bed (a static sine chord) was noticed as a hum only once the voice stopped; under the
+  words nobody heard it. So every bed fades out from 0.8 s before the last word, and the end card is silent.
+  The current pad changes chord with the script's paragraphs (crossfading over 1.4 s) and resolves on the
+  sign-off; it sits ~19 dB under the voice and moves at most ~4 dB per 50 ms (slow ducking, no pumping).
+- Sound effects were tried and removed: a low impact at 0 s was heard as a distracting "diiishh", plus an impact at
+  the story's turn and air whooshes on camera flights. A full drop-out before the turn was a jolt too; it is now a
+  gentle 6 dB dip over ~1 s. Rule: the audio must never pull attention from the words (ADHD-friendly).
+- A user's own music: `MUSIC=track.mp3` puts it 12 LU under the voice (the author's own mix put music ~10–12 dB
+  under the narration), with the same ducking and fade-out.
 - A mix made outside (e.g. voice + music exported as MP3) arrived 65 ms late — MP3 encoder delay. Measure with
   `tools/av_lag.py` and trim with `-ss` on the audio input before muxing, then re-measure (target 0 ms).
 - Render time on an M-series Mac: ~1 s per second of video with 5 workers.
+
+# Lessons from the second fly-over (BlogBuster article, Dec 6 2026)
+
+| Symptom | Cause | Fix now in the skill |
+|---|---|---|
+| "With AI", "the article", "have one?" never lit up | Medium uses non-breaking spaces; the page split only on spaces | engine normalises U+00A0; `render.mjs --align` lists unlit words before voicing |
+| Pace felt intense (191 wpm) | TTS speed 1.15 + 0.30 s breaths for every boundary | TTS_SPEED 1.0, sentence 0.32 s, paragraph 0.5 s, silence added where the take has too little |
+| "A cut, then the voice starts too fast" | the music swelled to a peak on the first word and its 120 ms look-ahead duck dipped it just before; the voice entered from digital zero | music holds before the first word, no duck until the voice is in; -66 dB room tone under the voice; soft first-word entry |
+| Clicks | the TTS take's own consonant bursts, made sharper by a treble lift (joins were clean) | de-click, less treble, stronger de-ess; 2 ms fades on every join anyway |
+| 4-5 s of dead air at the end | fixed 5 s tail in tighten_soft/placeholder | TAIL 1.6 s, music resolves into the last frame |
+| Opening read the title aloud (passive hook) | script started with the title | open on the tension (SKIP_WORDS or script), title stays on screen |
+| Every effects version "felt the same, distracting"; same whoosh 7x felt mechanical | too many effects, identical waveforms | calm is default; micro-effects rotate families, vary every render, sit 18-38 dB under the voice |
+| Diagram cards fought the article text behind them | page fully visible under cards | engine dims + blurs the page below the reading band while any .pop is visible (#dim) |
+| Emotional line read flat ("And my jaw dropped") | one take, one setting | music dip before the line (BED_DIPS); Eleven v4 delivery tags |
+| Agent skipped the three-draft review because the user said "make your own take" | read as Automatic mode | "your own take" is not an explicit Automatic choice: ask Review vs Automatic |

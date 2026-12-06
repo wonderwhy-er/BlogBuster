@@ -72,6 +72,51 @@ class BrowserPlanTests(unittest.TestCase):
         self.assertEqual(e["captionState"],"missing")
         self.assertIn("sha256",e)
 
+    def test_resume_checklist_and_completion_gate(self):
+        out = self.run_script("plan.py")
+        self.assertIn("CONTINUE", out)
+        check = self.dir / "publishing-checklist.md"
+        self.assertIn("upload", check.read_text().lower())
+        self.run_script("checklist.py", "check", ok=False)
+        self.run_script("checklist.py", "mark", "sample", "Reels", "upload",
+                        "--state", "unavailable", "--note", "fixture", ok=False)
+        for step in ("account", "approval", "upload", "cover", "metadata", "disclosure", "audience", "crossshare"):
+            self.run_script("checklist.py", "mark", "sample", "Reels", step,
+                            "--state", "done", "--note", "observed fixture")
+        self.run_script("browser_state.py", "begin", "sample", "Reels")
+        self.assertIn("reconcile original submission", check.read_text().lower())
+        self.run_script("browser_state.py", "result", "sample", "Reels", "--state", "live",
+                        "--url", "https://www.instagram.com/reel/fixture/", "--caption", "verified",
+                        "--comment", "posted", "--pin", "pinned")
+        self.assertIn("Pin the verified comment where supported (done)", check.read_text())
+        self.assertIn("CONTINUE", check.read_text())  # second target is still unfinished
+        for step in ("account", "approval", "upload", "cover", "metadata", "disclosure", "audience", "crossshare"):
+            self.run_script("checklist.py", "mark", "sample", "TikTok", step,
+                            "--state", "done", "--note", "observed fixture")
+        self.run_script("browser_state.py", "adopt", "sample", "TikTok", "--state", "under_review",
+                        "--url", "https://www.tiktok.com/@fixture/video/123", "--note", "verified existing fixture",
+                        "--caption", "verified", "--comment", "posted", "--pin", "unavailable")
+        self.run_script("checklist.py", "check", ok=False)
+        self.assertIn("Platform review", check.read_text())
+        self.run_script("browser_state.py", "result", "sample", "TikTok", "--state", "live")
+        self.assertIn("0 unfinished items", self.run_script("checklist.py", "check"))
+        self.job["videos"][0]["text"]["INSTAGRAM"] = "Changed caption"
+        self.save()
+        self.run_script("checklist.py", "check", ok=False)
+        self.assertIn("Verify upload and full video preview (pending)", check.read_text())
+        self.run_script("browser_state.py", "begin", "sample", "Reels", ok=False)
+
+    def test_adopt_requires_evidence_and_blocks_duplicates(self):
+        self.run_script("browser_state.py", "adopt", "sample", "Reels",
+                        "--state", "live", "--url", "https://www.instagram.com/reel/fixture/", ok=False)
+        self.run_script("browser_state.py", "adopt", "sample", "Reels",
+                        "--state", "live", "--url", "https://example.com/reel/fixture/", "--note", "fixture", ok=False)
+        self.run_script("browser_state.py", "adopt", "sample", "Reels",
+                        "--state", "live", "--url", "https://www.instagram.com/reel/fixture/", "--note", "verified fixture")
+        self.run_script("browser_state.py", "begin", "sample", "Reels", ok=False)
+        self.run_script("browser_state.py", "adopt", "sample", "Reels",
+                        "--state", "live", "--url", "https://www.instagram.com/reel/other/", "--note", "fixture", ok=False)
+
     def test_missing_browser_settings_block(self):
         del self.job["accounts"][1]["privacyLevel"]
         self.save()

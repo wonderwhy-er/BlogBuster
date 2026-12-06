@@ -12,7 +12,7 @@ The article browser and the rendering browser are separate requirements. A worki
 | Node.js >=20 and npm/npx | Playwright 1.64.1 requires Node 20+. |
 | Python >=3.9 and NumPy | TTS, timings, audio processing and preflight. Use a virtual environment if package installation is restricted. No ElevenLabs Python SDK is required. |
 | Playwright-core 1.64.1 and Chromium headless shell | npm install playwright-core@1.64.1; npx -y playwright@1.64.1 install chromium-headless-shell; Linux may need Playwright system libraries. Launch and capture a test screenshot. |
-| FFmpeg and ffprobe | libx264 and AAC encoders; drawtext, loudnorm, ebur128, acompressor, tile, scale, apad, amix filters. Smoke encode and inspect output. |
+| FFmpeg and ffprobe | libx264 and AAC encoders; drawtext, loudnorm, ebur128, acompressor, tile, scale, apad, amix, deesser, equalizer, bass, treble, highpass, alimiter, aresample filters. Smoke encode and inspect output. |
 | Fonts | System fonts (Arial/sans-serif, Courier New/monospace; body uses Charter, Georgia or serif fallback). Contact sheet uses macOS Arial by default; set FLYOVER_FONT to an existing font path on other systems. |
 | Writable project folder and disk | At least 2 GiB free recommended, more for long videos; do not overwrite existing project. Rendering uses multiple Chromium workers; reduce workers on low-memory systems. |
 | Network to npm/Playwright distribution and image hosts | Needed for first-time setup/downloads. Already installed dependencies can render offline; voice synthesis still needs ElevenLabs. |

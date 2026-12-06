@@ -50,7 +50,7 @@ if shutil.which('ffmpeg'):
     ok, out = run(['ffmpeg', '-hide_banner', '-encoders'])
     check('FFmpeg encoders', ok and 'libx264' in out and ' aac ' in out, 'libx264 + AAC required')
     ok, out = run(['ffmpeg', '-hide_banner', '-filters'])
-    needed = ('drawtext', 'loudnorm', 'ebur128', 'acompressor', 'tile', 'scale', 'apad', 'amix')
+    needed = ('drawtext', 'loudnorm', 'ebur128', 'acompressor', 'tile', 'scale', 'apad', 'amix', 'adeclick', 'deesser', 'equalizer', 'bass', 'treble', 'highpass', 'alimiter', 'aresample')
     missing = [f for f in needed if f not in out]
     check('FFmpeg filters', ok and not missing, 'missing ' + ', '.join(missing) if missing else 'required filters present')
     ok, out = run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'color=s=64x64:d=0.1', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', '0.1', '-c:v', 'libx264', '-c:a', 'aac', '-f', 'null', '-'])

@@ -1665,6 +1665,9 @@ def main():
         print("next: show plan.html; nothing is left to send, the user posts the rest from the by-hand pages")
     elif already:
         print("nothing left to send: every connected account already has its video")
+    if not errors and any(acc.get("delivery") == "browser" for acc in accounts):
+        from checklist import refresh
+        refresh(a.job)
     sys.exit(1 if errors else 0)
 
 

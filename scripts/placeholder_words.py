@@ -4,8 +4,8 @@ import json, re
 from pathlib import Path
 
 R = Path(__file__).resolve().parent.parent / 'reel'
-text = (R / 'script.txt').read_text().strip()
-words, t = [], 0.3
+text = re.sub(r'\[[^\]]*\]\s*', '', (R / 'script.txt').read_text()).strip()   # [delivery tags] are not words
+words, t = [], 0.6
 for para in re.split(r'\n\s*\n', text):
     for w in para.split():
         letters = len(re.sub(r'[^A-Za-z0-9]', '', w))
@@ -14,5 +14,5 @@ for para in re.split(r'\n\s*\n', text):
         t += d + (0.34 if re.search(r'[.?!]["”]?$', w) else 0.14 if w.endswith(',') else 0.03)
     t += 0.25
 (R / 'words.js').write_text('window.WORDS=' + json.dumps(words) + ';window.WORDS_PLACEHOLDER=true;\n')
-(R / 'reel.json').write_text(json.dumps({'slug': R.parent.name, 'duration': round(words[-1]['e'] + 5.0, 2), 'fps': 30}) + '\n')
+(R / 'reel.json').write_text(json.dumps({'slug': R.parent.name, 'duration': round(words[-1]['e'] + 1.6, 2), 'fps': 30}) + '\n')
 print(len(words), 'words, placeholder narration ends at', words[-1]['e'])

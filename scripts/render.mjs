@@ -1,6 +1,8 @@
 // Parallel, deterministic frame renderer for reel/index.html (every frame is a pure function of t).
 // usage (from the scaffolded project directory):
 //   node tools/render.mjs                    full render -> reel/out/video_only.mp4 (30 fps, 163.2 s)
+//   node tools/render.mjs --align            narrated words that are not on the page (fix before voicing)
+//   node tools/render.mjs --events           sound cue sheet (reel/sfx_events.json) for tools/sound/design.py
 //   node tools/render.mjs --qa               one still per caption line -> reel/qa/ + reel/qa_sheet.jpg
 //   node tools/render.mjs --stills 12.5,80   full-size stills -> reel/stills/
 //   node tools/render.mjs --cover            cover mode (index.html?cover=1) -> reel/out/cover.jpg
@@ -48,6 +50,24 @@ async function openPage(query = '') {
 }
 const seekShot = async (page, t, path, type = 'png') => { await page.evaluate((t) => window.__seek(t), t); return page.screenshot(path ? { path, type } : { type: 'jpeg', quality: 94 }); };
 
+if (has('events') || has('align')) {          // --align: narrated words missing from the page; --events: cue sheet for tools/sound/design.py
+  const page = await openPage();
+  if (has('align')) {
+    const miss = await page.evaluate(() => FLY.W.map((w, i) => (FLY.MAP[i] < 0 && (FLY.OUTRO_START === null || w.s < FLY.OUTRO_START) ? w.w : null)).filter(Boolean));
+    console.log(miss.length ? 'narrated words not on the page: ' + miss.join(' ') : 'alignment: every narrated word is on the page');
+  }
+  if (has('events')) {
+    const ev = await page.evaluate(() => {
+      const cam = [];
+      for (let t = 0; t <= FLY.DUR; t += 1 / 60) { __seek(t); const m = document.getElementById('page').style.transform.match(/-?[\d.]+/g).map(Number); cam.push([+t.toFixed(4), m[0], m[1], m[2]]); }
+      return { cues: window.__sfx || {}, words: FLY.W.map((w, i) => (FLY.MAP[i] >= 0 ? w.s : null)).filter((x) => x !== null),
+               wordspans: FLY.W.map((w) => [w.s, w.e]), cam, dur: FLY.DUR };
+    });
+    writeFileSync(join(REEL, 'sfx_events.json'), JSON.stringify(ev));
+    console.log('events: ' + Object.keys(ev.cues).join(', ') + ' -> reel/sfx_events.json');
+  }
+  await browser.close(); process.exit(0);
+}
 if (has('qa') || opt('stills', null)) {
   const page = await openPage();
   const out = join(REEL, has('qa') ? 'qa' : 'stills'); mkdirSync(out, { recursive: true });

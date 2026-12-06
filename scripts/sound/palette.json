@@ -1,0 +1,22 @@
+{
+  "_doc": "Cue type (keys of window.__sfx) -> sound name from synth.SOUNDS. Built-in types (flights, pops, fills, nodes, steps, counters, ticks, arc, strips, question, end) are mapped in design.py; add any other cue type here, e.g. \"reveal\": \"shimmer\". Set a type to null to silence it.",
+  "reveal": "shimmer",
+  "problem": "soft.negative",
+  "success": "success",
+  "section": "riser.soft",
+  "highlight": "marker.swipe",
+  "typing": "key.thock",
+  "lock": "snap",
+  "appear": "bubble",
+  "notify": "ding",
+  "pin": "glass.tap",
+  "zoomin": "zoom.in",
+  "zoomout": "zoom.out",
+  "page": "page.turn",
+  "image": "camera.shutter",
+  "click": "mouse.click",
+  "prompt": "typing.burst",
+  "money": "cha.ching",
+  "time": "clock.tick",
+  "title": "whoosh.land"
+}

@@ -40,7 +40,7 @@ def validate_url(url, platform):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("job")
-    p.add_argument("action", choices=("show", "begin", "result"))
+    p.add_argument("action", choices=("show", "begin", "result", "adopt"))
     p.add_argument("video", nargs="?")
     p.add_argument("account", nargs="?")
     p.add_argument("--state", choices=STATES[1:])
@@ -58,6 +58,8 @@ def main():
     if a.action == "show":
         import json
         print(json.dumps(posted, ensure_ascii=False, indent=2))
+        from checklist import refresh
+        refresh(job_path)
         return
     if not a.video or not a.account:
         die("specify video id and account name from crosspost.json")
@@ -78,7 +80,7 @@ def main():
     path = (job_path.parent / video["file"]).resolve()
     digest, size = plan.file_print(str(path))
     target = os.path.join(directory, "posted.json")
-    if a.action == "begin":
+    if a.action in ("begin", "adopt"):
         if plan.record_for(posted, a.video, account):
             die("submission already recorded; inspect its actual status, do not click again")
         for record in posted.values():
@@ -86,6 +88,10 @@ def main():
                 record.get("handle", "").lstrip("@").casefold() == handle or record.get("account") == a.account
             ):
                 die("same file already recorded for this destination; inspect existing post")
+        if a.action == "adopt" and (a.state not in ("live", "under_review", "scheduled", "submitted") or not a.url or not a.note):
+            die("adopt requires observed direct post URL, actual state and evidence in --note")
+        if a.action == "adopt":
+            validate_url(a.url, platform)
         posted[key] = {"postId": "browser-submission-pending", "video": a.video,
                        "account": a.account, "platform": platform, "handle": handle,
                        "file": video["file"], "sha256": digest, "size": size,
@@ -93,10 +99,10 @@ def main():
                        "captionState": "unverified",
                        "commentState": "pending" if video.get("article_comment") else "not_requested",
                        "pinState": "pending" if video.get("article_comment") and video.get("pin_article_comment", True) else "not_requested"}
-    else:
+    if a.action != "begin":
         record = posted.get(key)
         if not record:
-            die("no recorded submission; use begin before the click, or reconcile existing evidence first")
+            die("no recorded submission; use begin before the click, or adopt an independently verified existing post")
         if record.get("sha256") != digest:
             die("video differs from the recorded submission")
         if not any((a.state, a.url, a.caption, a.comment, a.pin, a.comment_url, a.note)):
@@ -131,6 +137,8 @@ def main():
     write_json(target, posted)
     import json
     print(json.dumps(posted[key], ensure_ascii=False, indent=2))
+    from checklist import refresh
+    refresh(job_path)
 
 if __name__ == "__main__":
     guard(main)

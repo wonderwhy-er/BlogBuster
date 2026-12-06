@@ -1,6 +1,6 @@
 // The article, verbatim, one block per entry. Images live in reel/assets/<name>.png (third value = caption,
 // fourth = height/width). Replace this sample with the real article (see references/article-extraction.md).
-window.META = { author: 'Author Name', avatar: 'assets/avatar.svg', cta: 'Read the full article — link in the comment', outro: '', tail: 5 };
+window.META = { author: 'Author Name', avatar: 'assets/avatar.svg', cta: 'Read the full article — link in the comment', outro: '', tail: 1.6 };
 window.PAGE = [
   ['title', 'A Sample Article Title'],
   ['sub', 'A one-line subtitle.'],

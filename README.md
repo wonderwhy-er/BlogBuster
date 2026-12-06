@@ -48,9 +48,9 @@ Want to inspect the rendering pipeline without generating paid narration? A self
 3. **Choose your ending:** article trailers default to the spoken CTA "Check out the full article. The link is in the comment." with a matching end card. A personal sign-off, alternate destination or no CTA remains possible. The outro is separate from the article text.
 4. **Build the scene:** reconstruct the article, align the selected narration to its words, define camera beats and custom diagrams. Placeholder timings allow free visual previews.
 5. **Generate voice:** ElevenLabs supplies audio and character timings; only the chosen script is synthesized.
-6. **Render and verify:** Chromium renders frames, FFmpeg encodes video and masters audio, and the agent inspects QA stills.
+6. **Render and verify:** Chromium renders frames, FFmpeg encodes video and masters audio, and the agent inspects visual and audio QA. The default calm mix uses processed narration and a quiet, story-following synthetic music bed; opt-in micro-effects follow the scene.
 
-The output includes an editable scene, a 1080 × 1920 MP4 (H.264 + AAC, 30 fps), cover image and contact sheet. For comment-based CTAs, the agent also prepares `reel/out/article-comment.txt` with the original title and full reader-facing URL. Publishing is optional: when authorized, the agent can use an existing compatible browser or publishing integration, verify the resulting post, add the article comment and pin it where supported. The rendering workflow does not require social accounts or a publishing service. The bundled [Cross Post Video skill](cross-post-video/SKILL.md) can also be used independently to prepare and publish existing videos. It reuses compatible browser integrations, retains optional API/manual routes, and tracks publication, comments and pinning. All five browser publishing and comment routes were live-tested; Instagram, YouTube and LinkedIn pins were verified, TikTok and X pinning was unavailable in the tested web UI. See [third-party attribution](cross-post-video/NOTICE.md).
+The output includes an editable scene, a 1080 × 1920 MP4 (H.264 + AAC, 30 fps), cover image and contact sheet. For comment-based CTAs, the agent also prepares `reel/out/article-comment.txt` with the original title and full reader-facing URL. Publishing is optional: when authorized, the agent can use an existing compatible browser or publishing integration, verify the resulting post, add the article comment and pin it where supported. The rendering workflow does not require social accounts or a publishing service. The bundled [Cross Post Video skill](cross-post-video/SKILL.md) can also be used independently to prepare and publish existing videos. It reuses compatible browser integrations, retains optional API/manual routes, and tracks preparation, publication, comments and pinning in a persistent checklist. Every update nudges the agent to continue with the next unfinished action, so a resumed session can pick up without duplicate submissions. All five browser publishing and comment routes were live-tested; Instagram, YouTube and LinkedIn pins were verified, TikTok and X pinning was unavailable in the tested web UI. See [third-party attribution](cross-post-video/NOTICE.md).
 
 ## Install the skill
 
@@ -120,9 +120,10 @@ bash tools/voice.sh # optional: pass a voice ID
 node tools/render.mjs --qa
 node tools/render.mjs --workers 5
 bash tools/finish.sh
+python3 tools/sound/qa.py reel/out/<slug>.mp4
 ```
 
-Omit the voice ID to use the default voice (Adam). The engine uses ElevenLabs' timestamped text-to-speech API. Article text is processed by the selected agent and the chosen script is sent to ElevenLabs; rendering takes place locally. Use only material you are authorized to process and publish. Optional music must be owned or licensed by you.
+Omit the voice ID to use the default voice (Adam). The engine uses ElevenLabs' timestamped text-to-speech API. Article text is processed by the selected agent and the chosen script is sent to ElevenLabs; rendering takes place locally. Use only material you are authorized to process and publish. The default audio mix includes a synthesized score and narration processing; use `BED=none` for voice only or the opt-in micro-effects workflow in [sound design](references/sound-design.md). Optional external music must be owned or licensed by you.
 
 ## Tested with
 

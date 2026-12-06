@@ -31,5 +31,21 @@ function frame(t) {
   // $('popExampleSvg').innerHTML = `<text x="0" y="40" style="font-size:28px;fill:#f6eedd">${...}</text>`;
 }
 
+// 5. sound cues (only used when the micro-effects mix is chosen; harmless otherwise). Times in seconds, from beats.
+//    node tools/render.mjs --events  ->  python3 tools/sound/design.py  (see references/sound-design.md for the palette)
+window.__sfx = {
+  pops: [],        // a pop-out card arrives (use the same time as its pop(in, ...))
+  fills: [],       // [start, duration] a bar or progress fills
+  nodes: [],       // a node / box / chip appears in a diagram
+  steps: [],       // a numbered step or list item lights up
+  counters: [],    // [start, duration, value] a number rolls up
+  ticks: [],       // checkmarks appearing (a gesture: many small clicks)
+  arc: [],         // a connecting arrow or line draws
+  strips: [],      // a row of frames/items lights up
+  question: [],    // an open question / mystery appears
+  punch: [],       // emotional beats: the music dips before these (BED_DIPS) — no sound of their own
+  end: [OUTRO_START ?? END + 0.4],
+  quiet: [OUTRO_START ?? END],
+};
 run({ shots: SH, tracks: TR, frame });
 })();

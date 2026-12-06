@@ -42,3 +42,24 @@ python3 <skill>/scripts/browser_state.py crosspost.json show
 Use actual observed URLs/states, never these example values. States: submitted (no verified live status), under_review, scheduled, live, unknown, failed. A review hold is not a failed post. Use unknown if there is ambiguity. Record caption missing or unverified separately, and comment/pin status only when observed. An optional --note records observations. A definitive failure requires evidence in --note, then use inherited plan.py --failed VIDEO ACCOUNT only after confirming the old post was not created and the user wants a retry. The planner refuses to release unresolved or live browser submissions. Plan and approve again before resubmitting. For manual/API routes, retain the original ledger commands. Never fake an API id for browser use.
 
 The tracker is not a universal dedupe across projects or unknown account aliases. Check remote history and mismatched/orphaned records. Do not change video id or account name to avoid a recorded submission.
+
+## Resume checklist and recovery
+
+The planner and browser ledger automatically regenerate the human-readable `publishing-checklist.md` and print a next-action nudge. Preparation evidence lives in `publishing-progress.json`, scoped to the exact video/account plan and file metadata; changed plans reset preparation checkpoints, never the submission ledger. Mark only observed steps, with a concise evidence note:
+
+```bash
+python3 <skill>/scripts/checklist.py crosspost.json show
+python3 <skill>/scripts/checklist.py crosspost.json mark VIDEO ACCOUNT cover --state done --note "Approved cover visible in composer"
+python3 <skill>/scripts/checklist.py crosspost.json mark VIDEO ACCOUNT upload --state blocked --note "Browser says processing stalled while screen locked"
+python3 <skill>/scripts/checklist.py crosspost.json check
+```
+
+Preparation steps: account, approval, upload, cover, metadata, disclosure, audience, crossshare. Only cover, disclosure and crossshare allow unavailable (with evidence). The separate ledger supplies submission/visibility/URL/caption/comment/pin status. A review hold or unverified comment is not complete; an observed unavailable pin is resolved only once the comment is posted. The check command exits 2 while any requested browser items remain. Recheck on resume and before ending. Do not alter the underlying ledger to make the view green. Other routes still use their own tracking and manual handoff.
+
+If a post was independently verified but has no ledger entry (e.g. it predates the job), adopt it without another submission:
+
+```bash
+python3 <skill>/scripts/browser_state.py crosspost.json adopt VIDEO ACCOUNT --state live --url 'https://www.instagram.com/reel/example/' --note "Verified creator, original video and direct post in account history"
+```
+
+Adopt rejects existing records and requires evidence and a destination URL. It never clicks or uploads anything. Use result to verify the rest. Do not use adopt to override an uncertain recorded submission.

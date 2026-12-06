@@ -8,7 +8,7 @@
 (function () {
 const { E, clamp, lerp, prog, apply, finder } = WR;
 const $ = (id) => document.getElementById(id);
-const META = Object.assign({ author: '', avatar: 'assets/avatar.jpg', cta: 'Read the full article', tail: 5 }, window.META || {});
+const META = Object.assign({ author: '', avatar: 'assets/avatar.jpg', cta: 'Read the full article', tail: 1.6 }, window.META || {});
 const W = window.WORDS, F = finder(W), P = (ph, n = 0) => W[F(ph, n)].s;
 const pr = (t, a, d, ez = 'outCubic') => prog(t, a, d, ez);
 const vis = (t, a, b, fi = 0.3, fo = 0.3) => Math.min(pr(t, a, fi), 1 - pr(t, b, fo));
@@ -39,7 +39,7 @@ PAGE.forEach(([type, a, c, ratio], bi) => {
   else if (type === 'byline') { el = document.createElement('div'); el.className = 'b-byline'; el.innerHTML = `<img src="${META.avatar}"><span>${esc(a)}</span>`; }
   else {
     el = document.createElement('div'); el.className = 'b-' + type;
-    el.innerHTML = (type === 'li' ? '<i class="chk"></i>' : '') + a.split(' ').map((w) => `<span class="w">${esc(w)} </span>`).join('');
+    el.innerHTML = (type === 'li' ? '<i class="chk"></i>' : '') + a.replace(/\u00a0/g, ' ').split(' ').map((w) => `<span class="w">${esc(w)} </span>`).join('');
     el.querySelectorAll('.w').forEach((sp) => PW.push({ el: sp, n: nrm(sp.textContent), b: bi }));
     if (type === 'li') LIS.push(el);
   }
@@ -153,6 +153,8 @@ function run({ shots, tracks = {}, frame = () => {}, lead = 0.4 }) {
     $('progressBar').style.width = (1080 * clamp((t - W[0].s) / (END - W[0].s))) + 'px';
     for (const id in tracks) apply($(id), tracks[id], t);
     frame(t, c);
+    { const dim = $('dim'); if (dim && !window.__dimByScene) {   // the page steps back (dim + blur below the reading band) while a pop-out is up
+        let m = 0; document.querySelectorAll('.pop').forEach((e) => (m = Math.max(m, +(e.style.opacity || 0)))); dim.style.opacity = (0.55 * m).toFixed(3); } }
     $('fade').style.opacity = pr(t, DUR - 0.9, 0.9, 'inOutCubic');
   };
   window.__init = init; window.__ready = true;
