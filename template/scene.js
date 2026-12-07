@@ -14,7 +14,7 @@ const B = {
 //    Zoom is capped so the block being read always fits on screen; ask for ≥ 1.2 on a punchline and the rest of the page dims.
 //    [from, zoom, y, {img: 'name'}] frames a page image; [END + 0.4, 0, 0, 'map'] pulls out to the whole article.
 const SH = [
-  [0, 1.05, 560],
+  [0, 1.0, 0, 'top'],   // first frame: the page from its top edge (headline whole, nothing sliced); keep it through the hook
   // [B.idea, 1.1, 500],
   [OUTRO_START ?? END + 0.4, 0, 0, 'map'],
 ];

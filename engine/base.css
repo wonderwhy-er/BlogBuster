@@ -1,10 +1,10 @@
 /* wordreel base look (SPEC §4-6) */
 :root { --bg: #000; --grey: #6a6a6a; --label: #e9e9e9; --foot: #8a8a8a; --sel-fill: #081325; --sel: #2f78f2; --lead: #7a7a7a; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 1080px; height: 1920px; background: var(--bg); overflow: hidden; }
+html, body { width: var(--W, 1080px); height: var(--H, 1920px); background: var(--bg); overflow: hidden; }
 body { font-family: Arial, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
 #stage { position: absolute; inset: 0; }
-.abs { position: absolute; left: 540px; top: 960px; will-change: transform, filter, opacity; }
+.abs { position: absolute; left: var(--cx, 540px); top: var(--cy, 960px); will-change: transform, filter, opacity; }
 
 /* caption */
 #caption { position: absolute; left: 90px; right: 90px; top: 300px; height: 130px; display: flex; align-items: center; justify-content: center; z-index: 50; }
@@ -20,7 +20,7 @@ body { font-family: Arial, sans-serif; color: #fff; -webkit-font-smoothing: anti
 .label { font-weight: 500; font-size: 36px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--label); white-space: nowrap; }
 .label.small { font-size: 26px; letter-spacing: 0.06em; color: #cfcfcf; }
 .foot { position: absolute; left: 60px; font-size: 26px; color: var(--foot); white-space: nowrap; }
-svg.lines { position: absolute; inset: 0; width: 1080px; height: 1920px; pointer-events: none; z-index: 40; }
+svg.lines { position: absolute; inset: 0; width: var(--W, 1080px); height: var(--H, 1920px); pointer-events: none; z-index: 40; }
 svg.lines line, svg.lines path { stroke: var(--lead); stroke-width: 1.6; fill: none; }
 svg.lines circle { fill: #000; stroke: #e6e6e6; stroke-width: 2.5; }
 .mono { font-family: 'Courier New', monospace; }

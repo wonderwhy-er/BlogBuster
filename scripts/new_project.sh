@@ -14,7 +14,7 @@ python3 -c 'import sys; assert sys.version_info >= (3,9)' || { echo "Python 3.9+
 mkdir -p "$DIR"/{engine,tools,reel/assets,reel/out}
 DIR="$(cd "$DIR" && pwd)"
 cp -R "$SKILL/engine/." "$DIR/engine/"
-cp "$SKILL"/scripts/{render.mjs,placeholder_words.py,tighten_soft.py,voice.sh,finish.sh,podcast_mix.py,av_lag.py,preflight.py} "$DIR/tools/"
+cp "$SKILL"/scripts/{render.mjs,placeholder_words.py,tighten_soft.py,voice.sh,finish.sh,podcast_mix.py,av_lag.py,preflight.py,estimate_length.py,subtitles.py} "$DIR/tools/"
 cp -R "$SKILL/scripts/sound" "$DIR/tools/sound"
 if [ "${2:-}" = "--example" ]; then cp -R "$SKILL/examples/${3:?example name}/." "$DIR/reel/"; else cp -R "$SKILL/template/." "$DIR/reel/"; fi
 printf 'ELEVENLABS_API_KEY=\n' > "$DIR/.env"; chmod 600 "$DIR/.env"; printf '.env\nnode_modules/\nreel/out/\n' > "$DIR/.gitignore"

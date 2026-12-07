@@ -2,13 +2,23 @@
 
 **Movies have trailers. Why shouldn't blogs?**
 
-Turn a blog post into a cinematic, narrated vertical video that flies over the article itself.
+Turn a blog post into a cinematic, narrated video that flies over the article itself — from a one-minute trailer to a full-length read-along.
 
-An agent skill for turning an existing article into a 30–60 second article trailer or a 60–90 second read-along explainer. The camera follows the narration, highlights words as they are spoken, and reveals code-drawn diagrams or the article's own illustrations. At the end it pulls back to reveal the whole article and a call to action.
+An agent skill for turning an existing article into a short trailer, a compact long-form explainer, or a full narrated article (up to 60 minutes, depending on source length). Choose vertical (9:16), square (1:1), or landscape (16:9). The camera follows the narration, highlights words as they are spoken, and reveals code-drawn diagrams or the article's own illustrations. At the end it pulls back to reveal the whole article and a call to action.
 
 The agent reads the instructions in [SKILL.md](SKILL.md), adapts the script and scene to the article, and runs a local browser-based renderer. No generative video model is required.
 
 ## Watch real examples
+
+### New: from article to long-form YouTube video
+
+[![Watch the 6-minute BlogBuster video](https://i.ytimg.com/vi/6da5serOgWs/hqdefault.jpg)](https://youtu.be/6da5serOgWs)
+
+**[How I Turn My Articles Into Videos With AI (No Recording, No Editing)](https://youtu.be/6da5serOgWs)** — 6:29, 1920 × 1080. A real production made with BlogBuster: 1,117 narrated words, 13 custom diagrams, four original article illustrations, a full-width read-along page, quiet rhythmic music, ten YouTube chapters, custom thumbnail and timed English subtitles.
+
+[Watch the 1:14 landscape cut of the same article](https://youtu.be/cOif27J9ino) to compare a trailer with a longer, more complete explanation.
+
+### Vertical article trailers
 
 <table>
 <tr>
@@ -41,16 +51,35 @@ The second video was also submitted through the bundled publishing workflow to [
 
 Want to inspect the rendering pipeline without generating paid narration? A self-contained synthetic example is included in [examples/demo](examples/demo).
 
+## What’s new in v0.3.0
+
+- **Choose length before spending voice credits:** estimate the full article read and offer short, medium, long, full or custom cuts (1, 2, 3, 5, 10, 20 or 60 minutes where the source supports them). The estimator reports words, approximate TTS characters, render time and disk usage.
+- **Three aspect ratios:** 1080 × 1920 vertical, 1080 × 1080 square and 1920 × 1080 landscape. In landscape the article stays visible across the frame; diagrams appear as bottom-right insets while the highlighted passage moves above them. No full-page veil.
+- **More natural narration:** ElevenLabs delivery hints, paragraph-chunked TTS for long scripts, a confirmation guard for scripts over 5,000 characters, and silence-aware edits that preserve syllables and correct word timing drift. Choose the voice with the agent; the new examples use Rory.
+- **Two sound mixes:** calm voice and quiet rhythmic music by default, or optional scene-driven micro-effects. The default 100 BPM pluck bed is intentionally understated; reflective articles can use the ambient bed instead. Generated sounds work without downloads, and optional locally licensed recordings can be registered using the [sound library guide](scripts/sound/SOURCES.md).
+- **Quality gates learned from real viewer feedback:** check clipped speech, hard starts, audio joins, pacing, music movement, repeated effects, framing and alignment. See [review principles](references/review-principles.md).
+- **Long-form YouTube publishing:** generate timed SRT subtitles, prepare chapters from final word timings, create a custom thumbnail, tags and description, and upload as Unlisted for review before public publishing.
+
+## Choose a format
+
+| Format | Suggested starting length | Typical destinations |
+| --- | --- | --- |
+| 9:16 vertical | 30–90 seconds; up to 3 minutes | YouTube Shorts, TikTok, Instagram Reels, mobile feeds |
+| 1:1 square | Around 1 minute | LinkedIn, X and other feeds |
+| 16:9 landscape | 5–10 minutes for a compact long-form explainer | YouTube long-form, desktop viewing |
+
+These are creative starting points, not platform performance guarantees or hard engine limits. Select the length and ratio for your article and audience; a full read can be much longer. Estimate the full-read length before choosing a cut.
+
 ## How it works
 
 1. **Preflight:** verify access to the actual article, ElevenLabs credentials and credits, and rendering dependencies before doing complex work.
-2. **Choose the narration:** in review mode, the agent proposes three full scripts with different angles. Pick one, edit it, or combine passages. Automatic mode is also available.
+2. **Choose format and narration:** estimate length and cost, select the aspect ratio and voice; in review mode, the agent proposes three full scripts with different angles. Pick one, edit it, or combine passages. Automatic mode is also available.
 3. **Choose your ending:** article trailers default to the spoken CTA "Check out the full article. The link is in the comment." with a matching end card. A personal sign-off, alternate destination or no CTA remains possible. The outro is separate from the article text.
 4. **Build the scene:** reconstruct the article, align the selected narration to its words, define camera beats and custom diagrams. Placeholder timings allow free visual previews.
 5. **Generate voice:** ElevenLabs supplies audio and character timings; only the chosen script is synthesized.
-6. **Render and verify:** Chromium renders frames, FFmpeg encodes video and masters audio, and the agent inspects visual and audio QA. The default calm mix uses processed narration and a quiet, story-following synthetic music bed; opt-in micro-effects follow the scene.
+6. **Render and verify:** Chromium renders frames, FFmpeg encodes video and masters audio, and the agent inspects visual and audio QA. The default calm mix uses processed narration and a quiet rhythmic synthetic music bed; opt-in micro-effects follow the scene.
 
-The output includes an editable scene, a 1080 × 1920 MP4 (H.264 + AAC, 30 fps), cover image and contact sheet. For comment-based CTAs, the agent also prepares `reel/out/article-comment.txt` with the original title and full reader-facing URL. Publishing is optional: when authorized, the agent can use an existing compatible browser or publishing integration, verify the resulting post, add the article comment and pin it where supported. The rendering workflow does not require social accounts or a publishing service. The bundled [Cross Post Video skill](cross-post-video/SKILL.md) can also be used independently to prepare and publish existing videos. It reuses compatible browser integrations, retains optional API/manual routes, and tracks preparation, publication, comments and pinning in a persistent checklist. Every update nudges the agent to continue with the next unfinished action, so a resumed session can pick up without duplicate submissions. All five browser publishing and comment routes were live-tested; Instagram, YouTube and LinkedIn pins were verified, TikTok and X pinning was unavailable in the tested web UI. See [third-party attribution](cross-post-video/NOTICE.md).
+The output includes an editable scene, an MP4 in the chosen aspect ratio (H.264 + AAC, 30 fps), cover image and contact sheet. For long-form YouTube, also prepare timed SRT subtitles, chapters, a custom 1280 × 720 thumbnail and a description with the article link. For comment-based CTAs, the agent also prepares `reel/out/article-comment.txt` with the original title and full reader-facing URL. Publishing is optional: when authorized, the agent can use an existing compatible browser or publishing integration, verify the resulting post, add the article comment and pin it where supported. The rendering workflow does not require social accounts or a publishing service. The bundled [Cross Post Video skill](cross-post-video/SKILL.md) can also be used independently to prepare and publish existing videos. It reuses compatible browser integrations, retains optional API/manual routes, and tracks preparation, publication, comments and pinning in a persistent checklist. Every update nudges the agent to continue with the next unfinished action, so a resumed session can pick up without duplicate submissions. All five browser publishing and comment routes were live-tested; Instagram, YouTube and LinkedIn pins were verified, TikTok and X pinning was unavailable in the tested web UI. See [third-party attribution](cross-post-video/NOTICE.md).
 
 ## Install the skill
 
@@ -65,7 +94,11 @@ If your agent uses another skills directory, place the repository there instead,
 
 Example prompt:
 
-> Read the BlogBuster skill and make a short video from this article: [URL]. Show me three narration options before generating the voice.
+> Read the BlogBuster skill and make a short video from this article: [URL]. Estimate the full-read length, offer format options, and show me three narration options before generating the voice.
+
+Or for long-form:
+
+> Use BlogBuster to make a compact 5–10 minute 16:9 video from this article. Use the calm music mix, keep the article visible, and prepare chapters, subtitles and a custom YouTube thumbnail. Upload as Unlisted for my review.
 
 To publish the result, ask:
 
@@ -116,20 +149,24 @@ python3 tools/preflight.py --project "$PWD"
 # Add --probe-tts only when you agree to a small billable test.
 # For restricted keys see references/prerequisites.md in the skill.
 
+python3 tools/estimate_length.py # after adding the article to reel/page.js
+# For scripts over 5,000 characters, set TTS_CONFIRM_CHARS to the approved spend.
 bash tools/voice.sh # optional: pass a voice ID
+node tools/render.mjs --framing
 node tools/render.mjs --qa
 node tools/render.mjs --workers 5
 bash tools/finish.sh
 python3 tools/sound/qa.py reel/out/<slug>.mp4
+python3 tools/subtitles.py # for long-form YouTube
 ```
 
-Omit the voice ID to use the default voice (Adam). The engine uses ElevenLabs' timestamped text-to-speech API. Article text is processed by the selected agent and the chosen script is sent to ElevenLabs; rendering takes place locally. Use only material you are authorized to process and publish. The default audio mix includes a synthesized score and narration processing; use `BED=none` for voice only or the opt-in micro-effects workflow in [sound design](references/sound-design.md). Optional external music must be owned or licensed by you.
+Omit the voice ID to use the default voice (Adam). The engine uses ElevenLabs' timestamped text-to-speech API. Article text is processed by the selected agent and the chosen script is sent to ElevenLabs; rendering takes place locally. Use only material you are authorized to process and publish. The default audio mix includes a quiet 100 BPM pluck score and narration processing; use `BED=synth` for the older ambient score, `BED=none` for voice only, or follow the opt-in micro-effects workflow in [sound design](references/sound-design.md). Optional external music must be owned or licensed by you.
 
 ## Tested with
 
 - **ChatGPT GPT-6.2:** used via Remote Desktop Commander for an end-to-end article video and subsequent skill improvements.
-- **Claude Opus:** used in the original workflow according to the author; exact model version not independently verified.
-- **macOS on Apple Silicon:** original production videos verified; the public package uses system fonts rather than the original prototype's bundled font files. The renamed package passed runtime preflight and the synthetic demo's placeholder-timing visual QA on December 5, 2026. A fresh narrated production render of this exact package has not yet been run.
+- **Claude Opus:** tested on December 7, 2026 in an independent article-to-video production, including iterative audio and visual QA, landscape rendering and a 6:29 long-form YouTube upload with chapters, thumbnail and subtitles.
+- **macOS on Apple Silicon:** original production videos verified; the public package uses system fonts rather than the original prototype's bundled font files. The renamed package passed runtime preflight and the synthetic demo's placeholder-timing visual QA on December 5, 2026. The December 7 production exercised real ElevenLabs narration, the updated rendering engine and both audio mixes; the long-form video used the calm mix. The workflow supports longer targets, but a full 60-minute production has not been validated.
 
 This is an experimental skill, not a hosted service. Different articles require different scenes and QA. Windows and Linux are not yet verified.
 
@@ -141,6 +178,18 @@ This is an experimental skill, not a hosted service. Different articles require 
 - [template/](template/): starting scene
 - [examples/demo/](examples/demo/): self-contained sample
 - [references/](references/): article extraction, prerequisites and QA lessons
+
+## Update an existing installation
+
+If installed with Git, check for local changes before updating:
+
+```bash
+cd ~/.desktop-commander/skills/blogbuster
+git status
+git pull --ff-only
+```
+
+New projects receive the updated engine and scripts automatically. Existing video projects contain copies of their original engine and tools; back up local changes before updating those copies.
 
 ## License
 

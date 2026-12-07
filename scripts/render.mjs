@@ -2,6 +2,7 @@
 // usage (from the scaffolded project directory):
 //   node tools/render.mjs                    full render -> reel/out/video_only.mp4 (30 fps, 163.2 s)
 //   node tools/render.mjs --align            narrated words that are not on the page (fix before voicing)
+//   node tools/render.mjs --framing          first frame not sliced by the top edge; the line being read always fully on screen
 //   node tools/render.mjs --events           sound cue sheet (reel/sfx_events.json) for tools/sound/design.py
 //   node tools/render.mjs --qa               one still per caption line -> reel/qa/ + reel/qa_sheet.jpg
 //   node tools/render.mjs --stills 12.5,80   full-size stills -> reel/stills/
@@ -42,6 +43,8 @@ async function openPage(query = '') {
   page.on('pageerror', (e) => console.error('PAGE ERROR', e.message));
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.error('console:', m.text()); });
   await page.goto('file://' + join(REEL, 'index.html') + query);
+  const fr = await page.evaluate(() => window.FLY ? [FLY.FW, FLY.FH] : null);
+  if (fr && (fr[0] !== 1080 || fr[1] !== 1920)) await page.setViewportSize({ width: fr[0], height: fr[1] });
   await page.evaluate(async () => { await document.fonts.ready; });
   await page.waitForFunction(() => window.__ready === true);
   await page.evaluate(() => window.__init && window.__init());
@@ -50,11 +53,30 @@ async function openPage(query = '') {
 }
 const seekShot = async (page, t, path, type = 'png') => { await page.evaluate((t) => window.__seek(t), t); return page.screenshot(path ? { path, type } : { type: 'jpeg', quality: 94 }); };
 
-if (has('events') || has('align')) {          // --align: narrated words missing from the page; --events: cue sheet for tools/sound/design.py
+if (has('events') || has('align') || has('framing')) {          // --align: narrated words missing from the page; --events: cue sheet for tools/sound/design.py
   const page = await openPage();
   if (has('align')) {
     const miss = await page.evaluate(() => FLY.W.map((w, i) => (FLY.MAP[i] < 0 && (FLY.OUTRO_START === null || w.s < FLY.OUTRO_START) ? w.w : null)).filter(Boolean));
     console.log(miss.length ? 'narrated words not on the page: ' + miss.join(' ') : 'alignment: every narrated word is on the page');
+  }
+  if (has('framing')) {          // first frame: nothing sliced by the top edge; every sentence: the line being read fully on screen
+    const r = await page.evaluate(() => {
+      const out = [], kids = [...document.getElementById('page').children];
+      const cut = (el) => { const b = el.getBoundingClientRect(); const H = innerHeight; return b.height < H - 120 && el.textContent.trim() && ((b.top < -4 && b.bottom > 8) || (b.top < H - 8 && b.bottom > H + 4)); };
+      const hookEnd = Math.min(4, FLY.SENT.length ? FLY.W[FLY.SENT[0][FLY.SENT[0].length - 1]].e : 3), seen = new Set();
+      const ty = (t) => { __seek(t); return +(document.getElementById('page').style.transform.match(/-?[\d.]+/g) || [0, 0])[1]; };
+      for (let t = 0; t <= hookEnd; t += 0.25) {                    // the opening seconds work as the thumbnail: no headline sliced by the top edge
+        if (t > 0 && Math.abs(ty(t + 0.1) - ty(t)) > 6) continue;    // ...while the camera holds still (a scroll passing the title is not a crop)
+        if ([...document.querySelectorAll('.pop')].some((e) => +(e.style.opacity || 0) > 0.1)) continue;   // a visual is the subject then
+        __seek(t);
+        kids.slice(0, 4).forEach((el) => { const b = el.getBoundingClientRect(), k = el.textContent.trim().slice(0, 40);
+          if (k && b.top < -4 && b.bottom > 8 && !seen.has(k)) { seen.add(k); out.push(`t=${t.toFixed(2)} opening slices "${k}" at the top edge`); } }); }
+      const starts = FLY.SENT.map((S) => FLY.W[S[0]].s).filter((t) => FLY.OUTRO_START === null || t < FLY.OUTRO_START);
+      for (const t0 of starts) { const t = t0 + 0.6; __seek(t); let a = -1; for (let i = 0; i < FLY.W.length && FLY.W[i].s <= t; i++) if (FLY.MAP[i] >= 0) a = i;
+        if (a < 0) continue; const w = FLY.PW[FLY.MAP[a]].el, el = kids[FLY.PW[FLY.MAP[a]].b];   // the word being read (its line), not the whole paragraph: caption mode scrolls earlier lines away on purpose
+        if (cut(w)) out.push(`t=${t.toFixed(1)} the line being read is cut by the frame edge: "${el.textContent.trim().slice(0, 40)}"`); }
+      return out; });
+    console.log(r.length ? 'framing problems:\n  ' + r.join('\n  ') : 'framing: clean first frame, every narrated line fully on screen');
   }
   if (has('events')) {
     const ev = await page.evaluate(() => {
@@ -78,7 +100,7 @@ if (has('qa') || opt('stills', null)) {
   if (has('qa')) {
     const cols = 10, list = join(out, 'list.txt');
     writeFileSync(list, files.map((f) => `file '${f}'`).join('\n'));
-    await run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-vf', `scale=216:384,tile=${cols}x${Math.ceil(files.length / cols)}:padding=4:color=0x333333`, '-frames:v', '1', '-q:v', '3', join(REEL, 'qa_sheet.jpg')]);
+    await run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-vf', `scale=-2:384,tile=${cols}x${Math.ceil(files.length / cols)}:padding=4:color=0x333333`, '-frames:v', '1', '-q:v', '3', join(REEL, 'qa_sheet.jpg')]);
     console.log(`qa: ${files.length} stills -> reel/qa_sheet.jpg`);
   } else console.log('stills ->', out);
   process.exit(0);

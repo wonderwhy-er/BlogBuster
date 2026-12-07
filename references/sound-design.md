@@ -1,7 +1,7 @@
 # Sound design for BlogBuster
 
 The voice is the product. Music and effects exist to make the words easier to follow, never to fill time.
-Two mixes ship: **calm** (default: voice + chord pad, no effects) and **micro-effects** (calm + quiet sounds tied
+Two mixes ship: **calm** (default: voice + quiet rhythmic pluck bed, no effects) and **micro-effects** (calm + quiet sounds tied
 to on-screen events). Both must pass `tools/sound/qa.py`. Choose micro-effects only when the user asks for it or
 the video is busy with diagrams; the author found frequent effects distracting and preferred calm or very subtle.
 
@@ -54,8 +54,7 @@ the video is busy with diagrams; the author found frequent effects distracting a
 | Repetition | no two renders of a sound correlate > 0.9 |
 
 ## Emotional beats
-Dip the music ~10 dB for ~0.6 s before the line (`BED_DIPS=<seconds of the line's first word>`), and/or give
-the line a delivery tag with Eleven v4 (`[excited] And my jaw dropped.`). No booms.
+Only dip the music when the vocal performance supports it (at most 6 dB, with a slow return; `BED_DIPS=<seconds of the line's first word>`). Use delivery tags sparingly with Eleven v4; an untagged read may sound more natural. No booms.
 
 ## The arsenal (`scripts/sound/synth.py`, audition with `python3 tools/sound/audition.py`)
 Synthesized, no samples or licences; every render varies; all band-limited ~150 Hz-9 kHz for phones.
@@ -82,6 +81,14 @@ Synthesized, no samples or licences; every render varies; all band-limited ~150 
 Cue types come from `window.__sfx` in scene.js (pops, fills, nodes, steps, counters, ticks, arc, strips,
 question, end, punch). Any other key (e.g. `reveal`, `problem`, `section`, `highlight`, `typing`) is mapped to a
 sound by `scripts/sound/palette.json`; a project can override it with `reel/palette.json`.
+
+## Real recordings (optional, never shipped)
+Generated sounds are the default and always available. Any sound can instead use real recordings the user downloads:
+put them in `~/.blogbuster/sfx/<sound-name>/` with `tools/sound/samples.py add ... --source --url --license`, and
+`design.py` rotates through them (no file twice in a row, +-0.8 semitone, small level variation) under the same
+level and placement rules. Where to download, which licences are OK, and what to search per sound:
+`scripts/sound/SOURCES.md` (Sonniss GDC bundle, Kenney CC0, Mixkit, Pixabay, Freesound CC0 only, YouTube Audio
+Library; never CC BY-NC, BBC, or meme rips). Recordings stay out of every repo; downloads need the user's go-ahead.
 
 ## Commands
 ```
